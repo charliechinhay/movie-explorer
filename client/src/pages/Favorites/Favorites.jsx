@@ -1,38 +1,49 @@
 import { useContext } from "react";
-import { Container, Row, Col } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import CardMovie from "../../components/CardMovie.jsx";
+import { HeartIcon, ArrowRightIcon } from "../../components/Icons.jsx";
 import { FavoritesContext } from "../../Contexts/FavoritesContext";
+import "../Home/Home.css";
 import "./Favorites.css";
 
 function Favorites() {
   const { favorites, toggleFavorite } = useContext(FavoritesContext);
 
   return (
-    <Container className="favorites-container">
-      <h1 className="favorites-title">Your Favorites</h1>
+    <section className="page-section favorites-container">
+      <header className="favorites-header">
+        <h1 className="page-title">Favorites</h1>
+        <p className="page-subtitle">
+          {favorites.length > 0
+            ? `${favorites.length} ${favorites.length === 1 ? "movie" : "movies"} saved`
+            : "Your personal collection."}
+        </p>
+      </header>
+
       {favorites.length === 0 ? (
         <div className="favorites-empty">
-          <div className="favorites-empty-icon">🎬</div>
-          <h3>No movie found</h3>
-          <p>Start exploring and add your favorite movies!</p>
-          <Link to="/home" className="btn-explore">
-            Esplora Film
+          <div className="favorites-empty-icon">
+            <HeartIcon size={30} strokeWidth={1.4} />
+          </div>
+          <h2>No favorites yet</h2>
+          <p>Tap the heart on any movie to save it here.</p>
+          <Link to="/home" className="btn-pill btn-pill-primary">
+            Explore Movies
+            <ArrowRightIcon size={17} />
           </Link>
         </div>
       ) : (
-        <Row>
+        <div className="movies-grid">
           {favorites.map((movie) => (
-            <Col key={movie.id} xl={3} lg={3} md={4} sm={6} className="mb-4">
-              <CardMovie
-                movie={{ ...movie, isFavorite: true }}
-                toggleFavorite={toggleFavorite}
-              />
-            </Col>
+            <CardMovie
+              key={movie.id}
+              movie={{ ...movie, isFavorite: true }}
+              toggleFavorite={toggleFavorite}
+            />
           ))}
-        </Row>
+        </div>
       )}
-    </Container>
+    </section>
   );
 }
 

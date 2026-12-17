@@ -1,85 +1,127 @@
-.custom-navbar {
-  background: var(--dark-card) !important;
-  backdrop-filter: blur(20px);
-  border-bottom: 1px solid var(--glass-border);
-  padding: 15px 30px !important;
-  position: sticky;
+.site-nav {
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
+  height: var(--nav-h);
   z-index: 1000;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), transparent);
+  transition:
+    background-color 0.3s var(--ease),
+    border-color 0.3s var(--ease);
+  border-bottom: 1px solid transparent;
 }
 
-.custom-navbar .navbar-brand {
-  font-size: 1.5rem;
-  font-weight: 800;
-  background: var(--gradient-accent);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  transition: transform 0.3s ease;
+.site-nav.is-scrolled {
+  background: rgba(0, 0, 0, 0.72);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border-bottom-color: var(--hairline);
 }
 
-.custom-navbar .navbar-brand:hover {
-  transform: scale(1.05);
-}
-
-.custom-navbar .nav-link {
-  font-weight: 500;
-  padding: 8px 20px !important;
-  margin: 0 5px;
-  border-radius: 25px;
-  transition: all 0.3s ease;
-  color: var(--text-primary) !important;
-}
-
-.custom-navbar .nav-link:hover {
-  background: rgba(229, 9, 20, 0.1);
-  color: var(--primary) !important;
-}
-
-.custom-navbar .nav-link.active {
-  background: var(--gradient-primary);
-  color: white !important;
-}
-
-.custom-navbar .theme-toggle {
-  width: 45px;
-  height: 45px;
-  border-radius: 50%;
-  border: 2px solid var(--glass-border);
-  background: transparent;
-  font-size: 1.2rem;
+.site-nav-inner {
+  height: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
   display: flex;
   align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  margin-left: 15px;
+  justify-content: space-between;
+  gap: 16px;
 }
 
-.custom-navbar .theme-toggle:hover {
-  border-color: var(--accent);
-  background: rgba(245, 197, 24, 0.1);
-  transform: rotate(20deg);
+.site-nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  text-decoration: none;
 }
 
-body[data-theme="light"] .custom-navbar {
-  background: rgba(255, 255, 255, 0.9) !important;
-  box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+.site-nav-brand:hover {
+  color: #fff;
 }
 
-.nav-badge {
+.brand-mark {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: #f5f5f7;
+  color: #000;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 20px;
-  height: 20px;
+  padding-left: 2px;
+}
+
+.site-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.site-nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition:
+    color 0.2s var(--ease),
+    background-color 0.2s var(--ease);
+}
+
+.site-nav-link:hover {
+  color: var(--text-primary);
+}
+
+.site-nav-link.active {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.nav-badge {
+  min-width: 18px;
+  height: 18px;
   padding: 0 5px;
-  background: var(--primary);
-  color: white;
+  border-radius: 999px;
+  background: #f5f5f7;
+  color: #000;
   font-size: 0.68rem;
   font-weight: 700;
-  border-radius: 10px;
-  margin-left: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   line-height: 1;
-  vertical-align: middle;
+}
+
+@media (max-width: 480px) {
+  .site-nav-link {
+    padding: 0 11px;
+  }
+
+  .site-nav-link span:not(.nav-badge) {
+    display: none;
+  }
+
+  .site-nav-link .nav-badge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    min-width: 15px;
+    height: 15px;
+    font-size: 0.6rem;
+    padding: 0 4px;
+  }
 }

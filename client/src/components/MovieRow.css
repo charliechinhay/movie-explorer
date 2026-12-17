@@ -1,0 +1,121 @@
+.movie-row {
+  margin-top: clamp(36px, 5vw, 56px);
+  max-width: 1600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.movie-row-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 var(--gutter);
+  margin-bottom: 14px;
+}
+
+.movie-row-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  font-weight: 700;
+  letter-spacing: -0.024em;
+  margin: 0;
+}
+
+.movie-row-icon {
+  display: inline-flex;
+  color: var(--text-secondary);
+}
+
+.movie-row-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  letter-spacing: -0.01em;
+}
+
+.movie-row-controls {
+  display: none;
+  gap: 8px;
+}
+
+.row-arrow {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: var(--surface-2);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease);
+}
+
+.row-arrow:hover {
+  background: var(--surface-3);
+}
+
+.movie-row-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 42%;
+  gap: 14px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  padding: 8px var(--gutter) 24px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.movie-row-track::-webkit-scrollbar {
+  display: none;
+}
+
+.movie-row-item {
+  scroll-snap-align: start;
+  min-width: 0;
+}
+
+.row-skeleton {
+  aspect-ratio: 2 / 3;
+  border-radius: var(--radius-md);
+}
+
+/* Tablet */
+@media (min-width: 576px) {
+  .movie-row-track {
+    grid-auto-columns: 28%;
+  }
+}
+
+@media (min-width: 768px) {
+  .movie-row-track {
+    grid-auto-columns: 22%;
+    gap: 18px;
+  }
+}
+
+/* Desktop */
+@media (min-width: 1024px) {
+  .movie-row-controls {
+    display: flex;
+  }
+
+  .movie-row-track {
+    grid-auto-columns: calc((100% - 5 * 20px) / 6.3);
+    gap: 20px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .movie-row-track {
+    grid-auto-columns: calc((100% - 6 * 22px) / 7.3);
+    gap: 22px;
+  }
+}

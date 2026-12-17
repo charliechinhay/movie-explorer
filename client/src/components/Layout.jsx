@@ -1,13 +1,13 @@
 import NavBar from "./NavBar.jsx";
-import { Container } from "react-bootstrap";
 import { Outlet } from "react-router-dom";
+
 function Layout() {
   return (
     <>
       <NavBar />
-      <Container className="mt-4">
+      <main className="page-main">
         <Outlet />
-      </Container>
+      </main>
     </>
   );
 }

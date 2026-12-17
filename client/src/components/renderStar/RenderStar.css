@@ -1,53 +1,34 @@
 .star-rating {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 10px 0;
-}
-
-.star {
-  font-size: 1.4rem;
-  transition: transform 0.2s ease;
-}
-
-.star:hover {
-  transform: scale(1.2);
+  gap: 3px;
 }
 
 .star.full {
-  color: var(--accent);
-  text-shadow: 0 0 10px rgba(245, 197, 24, 0.5);
-}
-
-.star.half {
-  color: var(--accent);
-  position: relative;
-}
-
-.star.half::after {
-  content: "★";
-  position: absolute;
-  left: 0;
-  width: 50%;
-  overflow: hidden;
-  color: var(--accent);
-}
-
-.star.half {
-  color: rgba(255, 255, 255, 0.2);
+  color: var(--rating);
 }
 
 .star.empty {
-  color: rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.28);
+}
+
+.star-half {
+  position: relative;
+  display: inline-flex;
+}
+
+.star-half-fill {
+  position: absolute;
+  inset: 0;
+  width: 50%;
+  overflow: hidden;
+  display: inline-flex;
 }
 
 .rating-number {
-  margin-left: 12px;
-  font-size: 1rem;
+  margin-left: 8px;
+  font-size: 0.9rem;
   font-weight: 600;
-  color: var(--accent);
-  background: rgba(245, 197, 24, 0.1);
-  padding: 4px 12px;
-  border-radius: 20px;
-  border: 1px solid rgba(245, 197, 24, 0.3);
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
 }
