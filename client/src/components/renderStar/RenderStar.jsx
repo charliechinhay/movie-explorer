@@ -1,3 +1,4 @@
+import { StarIcon } from "../Icons.jsx";
 import "./RenderStar.css";
 
 function RenderStar({ rating = 0, maxRating = 10 }) {
@@ -8,19 +9,25 @@ function RenderStar({ rating = 0, maxRating = 10 }) {
   const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
 
   return (
-    <div className="star-rating">
+    <div
+      className="star-rating"
+      aria-label={`Rating ${safeRating.toFixed(1)} out of ${maxRating}`}
+    >
       {Array.from({ length: fullStars }, (_, i) => (
-        <span key={`full-${i}`} className="star full">
-          ⭐
-        </span>
+        <StarIcon key={`full-${i}`} size={16} filled className="star full" />
       ))}
-      {hasHalfStar && <span className="star half">⭐</span>}
+      {hasHalfStar && (
+        <span className="star-half">
+          <StarIcon size={16} className="star empty" />
+          <span className="star-half-fill">
+            <StarIcon size={16} filled className="star full" />
+          </span>
+        </span>
+      )}
       {Array.from({ length: emptyStars }, (_, i) => (
-        <span key={`empty-${i}`} className="star empty">
-          ⭐
-        </span>
+        <StarIcon key={`empty-${i}`} size={16} className="star empty" />
       ))}
-      <span className="rating-number">({safeRating.toFixed(1)})</span>
+      <span className="rating-number">{safeRating.toFixed(1)}</span>
     </div>
   );
 }

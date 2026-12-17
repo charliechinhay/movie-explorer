@@ -1,127 +1,206 @@
-import { Form, Button, Container } from "react-bootstrap";
-import Skeleton from "react-loading-skeleton";
-import "react-loading-skeleton/dist/skeleton.css";
-import { useState, useMemo, useEffect, useContext } from "react";
+import { useState, useMemo, useEffect, useContext, useRef } from "react";
 import { debounce } from "lodash";
 import CardMovie from "../../components/CardMovie.jsx";
-import { searchMovies } from "../../services/movieService.js";
-import { getTrendingMovies } from "../../services/movieService.js";
+import HeroCarousel from "../../components/HeroCarousel.jsx";
+import MovieRow from "../../components/MovieRow.jsx";
+import { SearchIcon, CloseIcon, FlameIcon } from "../../components/Icons.jsx";
+import {
+  searchMovies,
+  getTrendingMovies,
+  getUpcomingMovies,
+  getMoviesByGenre,
+} from "../../services/movieService.js";
 import { FavoritesContext } from "../../Contexts/FavoritesContext";
 import "./Home.css";
 
+// TMDB genre ids
+const GENRES = { action: 28, horror: 27, romance: 10749, animation: 16 };
+
+function useMovies(loader) {
+  const [state, setState] = useState({ movies: [], loading: true });
+  const loaderRef = useRef(loader);
+  useEffect(() => {
+    let alive = true;
+    loaderRef.current()
+      .then(
+        (movies) => alive && setState({ movies: movies || [], loading: false }),
+      )
+      .catch(() => alive && setState({ movies: [], loading: false }));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return state;
+}
+
 function Home() {
   const [query, setQuery] = useState("");
-  const [movies, setMovies] = useState([]);
+  const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [isSearching, setIsSearching] = useState(false);
   const { favorites, toggleFavorite } = useContext(FavoritesContext);
 
-  const debouncedSearch = useMemo(
-    () =>
-      debounce(async (value) => {
-        if (!value.trim()) {
-          setIsSearching(false);
-          const movies = await getTrendingMovies();
-          setMovies(movies);
-          return;
-        }
-        setIsSearching(true);
-        setLoading(true);
-        try {
-          const results = await searchMovies(value);
-          setMovies(results);
-        } catch (err) {
-          setError("Failed to fetch movies. Please try again.");
-        } finally {
-          setLoading(false);
-        }
-      }, 500),
-    [],
+  const upcoming = useMovies(getUpcomingMovies);
+  const trending = useMovies(getTrendingMovies);
+  const action = useMovies(() => getMoviesByGenre(GENRES.action));
+  const horror = useMovies(() => getMoviesByGenre(GENRES.horror));
+  const romance = useMovies(() => getMoviesByGenre(GENRES.romance));
+  const anime = useMovies(() =>
+    getMoviesByGenre(GENRES.animation, { with_original_language: "ja" }),
   );
 
-  useEffect(() => {
-    const loadTrending = async () => {
-      const movies = await getTrendingMovies();
-      setMovies(movies);
-    };
+  const heroMovies = useMemo(
+    () => upcoming.movies.filter((m) => m.backdrop_path).slice(0, 6),
+    [upcoming.movies],
+  );
 
-    loadTrending();
-  }, []);
-
-  const handleSearch = async (e) => {
-    e.preventDefault();
-    if (!query.trim()) {
-      setIsSearching(false);
-      const movies = await getTrendingMovies();
-      setMovies(movies);
+  const runSearch = async (value) => {
+    if (!value.trim()) {
+      setResults([]);
+      setError(null);
       return;
     }
-
     try {
-      setIsSearching(true);
       setError(null);
       setLoading(true);
-      const results = await searchMovies(query);
-      setMovies(results);
-    } catch (_err) {
+      setResults((await searchMovies(value)) || []);
+    } catch {
       setError("Failed to fetch movies. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
+  const debouncedSearch = useMemo(() => debounce(runSearch, 450), []);
+  useEffect(() => () => debouncedSearch.cancel(), [debouncedSearch]);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    debouncedSearch.cancel();
+    runSearch(query);
+  };
+
+  const clearSearch = () => {
+    debouncedSearch.cancel();
+    setQuery("");
+    setResults([]);
+    setError(null);
+  };
+
+  const isSearching = query.trim().length > 0;
+
   return (
-    <>
-      <Container className="home-container">
-        <h1 className="home-title">Search Movies</h1>
-        <Form onSubmit={handleSearch} className="search-form">
-          <Form.Control
-            type="text"
-            placeholder="Name film..."
+    <div className="home">
+      {!isSearching && (
+        <HeroCarousel
+          movies={heroMovies}
+          loading={upcoming.loading}
+          favorites={favorites}
+          toggleFavorite={toggleFavorite}
+        />
+      )}
+
+      <div className={`home-search-wrap ${isSearching ? "is-searching" : ""}`}>
+        {isSearching && <h1 className="page-title">Search</h1>}
+        <form onSubmit={handleSubmit} className="search-field" role="search">
+          <SearchIcon size={18} className="search-field-icon" />
+          <input
+            type="search"
+            placeholder="Movies, titles, sagas…"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
               debouncedSearch(e.target.value);
             }}
             className="search-input"
+            aria-label="Search movies"
           />
-
-          <Button type="submit" className="search-button">
-            Search
-          </Button>
-        </Form>
-        {!isSearching && (
-          <div className="trending-section">
-            <h2 className="trending-title">
-              Trending <span className="trending-title-accent">Movies</span>
-            </h2>
-            <p className="trending-description">
-              Check out the most popular movies right now!
-            </p>
-          </div>
-        )}
-        <div className="movies-grid">
-          {loading ? (
-            <Skeleton count={10} height={300} />
-          ) : error ? (
-            <p>{error}</p>
-          ) : (
-            movies.map((movie) => {
-              const isFavorite = favorites.some((fav) => fav.id === movie.id);
-              return (
-                <div key={movie.id} className="movie-grid-item">
-                  <CardMovie
-                    movie={{ ...movie, isFavorite }}
-                    toggleFavorite={toggleFavorite}
-                  />
-                </div>
-              );
-            })
+          {query && (
+            <button
+              type="button"
+              className="search-clear"
+              onClick={clearSearch}
+              aria-label="Clear search"
+            >
+              <CloseIcon size={14} strokeWidth={2.2} />
+            </button>
           )}
-        </div>
-      </Container>
-    </>
+        </form>
+      </div>
+
+      {isSearching ? (
+        <section className="page-section search-results">
+          {loading ? (
+            <div className="movies-grid">
+              {Array.from({ length: 12 }, (_, i) => (
+                <div key={i} className="grid-skeleton shimmer" />
+              ))}
+            </div>
+          ) : error ? (
+            <p className="search-message">{error}</p>
+          ) : results.length === 0 ? (
+            <p className="search-message">No results for “{query.trim()}”.</p>
+          ) : (
+            <div className="movies-grid">
+              {results.map((movie) => (
+                <CardMovie
+                  key={movie.id}
+                  movie={{
+                    ...movie,
+                    isFavorite: favorites.some((fav) => fav.id === movie.id),
+                  }}
+                  toggleFavorite={toggleFavorite}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+      ) : (
+        <>
+          <MovieRow
+            title="Trending Movies"
+            subtitle="The most watched this week."
+            icon={<FlameIcon size={22} />}
+            movies={trending.movies}
+            loading={trending.loading}
+            favorites={favorites}
+            toggleFavorite={toggleFavorite}
+          />
+          <MovieRow
+            title="Action"
+            subtitle="Explosive chases, epic fights and pure adrenaline."
+            movies={action.movies}
+            loading={action.loading}
+            favorites={favorites}
+            toggleFavorite={toggleFavorite}
+          />
+          <MovieRow
+            title="Horror"
+            subtitle="Fear, suspense and the films that keep you up at night."
+            movies={horror.movies}
+            loading={horror.loading}
+            favorites={favorites}
+            toggleFavorite={toggleFavorite}
+          />
+          <MovieRow
+            title="Romance"
+            subtitle="Love stories to fall for, again and again."
+            movies={romance.movies}
+            loading={romance.loading}
+            favorites={favorites}
+            toggleFavorite={toggleFavorite}
+          />
+          <MovieRow
+            title="Anime"
+            subtitle="The best of Japanese animation."
+            movies={anime.movies}
+            loading={anime.loading}
+            favorites={favorites}
+            toggleFavorite={toggleFavorite}
+          />
+        </>
+      )}
+    </div>
   );
 }
 

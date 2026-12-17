@@ -1,47 +1,45 @@
-import { Nav, Navbar } from "react-bootstrap";
-import { useContext } from "react";
-import { Link, useLocation } from "react-router-dom";
-import ThemeContext from "../Contexts/ThemeContext.jsx";
+import { useContext, useEffect, useState } from "react";
+import { Link, NavLink } from "react-router-dom";
 import { FavoritesContext } from "../Contexts/FavoritesContext.jsx";
+import { FilmIcon, HeartIcon, PlayIcon } from "./Icons.jsx";
 import "./NavBar.css";
 
 function NavBar() {
-  const { theme, toggleTheme } = useContext(ThemeContext);
   const { favorites } = useContext(FavoritesContext);
-  const location = useLocation();
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
-    <Navbar expand="lg" className="custom-navbar">
-      <Link className="navbar-brand" to="/">
-        🎬 MovieX
-      </Link>
+    <header className={`site-nav ${scrolled ? "is-scrolled" : ""}`}>
+      <div className="site-nav-inner">
+        <Link className="site-nav-brand" to="/" aria-label="MovieX home">
+          <span className="brand-mark">
+            <PlayIcon size={11} />
+          </span>
+          MovieX
+        </Link>
 
-      <Navbar.Toggle aria-controls="basic-navbar-nav" />
-      <Navbar.Collapse id="basic-navbar-nav">
-        <Nav className="ms-auto align-items-center">
-          <Link
-            className={`nav-link ${location.pathname === "/home" ? "active" : ""}`}
-            to="/home"
-          >
-            Home
-          </Link>
-
-          <Link
-            className={`nav-link ${location.pathname === "/favorites" ? "active" : ""}`}
-            to="/favorites"
-          >
-            ❤️ Favorites
+        <nav className="site-nav-links" aria-label="Main">
+          <NavLink to="/home" className="site-nav-link">
+            <FilmIcon size={17} />
+            <span>Home</span>
+          </NavLink>
+          <NavLink to="/favorites" className="site-nav-link">
+            <HeartIcon size={17} />
+            <span>Favorites</span>
             {favorites.length > 0 && (
               <span className="nav-badge">{favorites.length}</span>
             )}
-          </Link>
-
-          <button onClick={toggleTheme} className="theme-toggle">
-            {theme === "light" ? "🌙" : "☀️"}
-          </button>
-        </Nav>
-      </Navbar.Collapse>
-    </Navbar>
+          </NavLink>
+        </nav>
+      </div>
+    </header>
   );
 }
 
