@@ -1,63 +1,69 @@
-1.- 🎬 Movie Explorer – React Web App
+# Movie Explorer
 
-Movie Explorer è una web app sviluppata in **React** che permette di cercare film, visualizzarne i dettagli e gestire una lista di preferiti in modo semplice e intuitivo.
+Web app in React per scoprire film, vederne i dettagli e salvare i preferiti. Design scuro ispirato all'app Apple TV.
 
-🌐 Live demo: https://movie-explorer-five-omega.vercel.app/
+Live demo: https://movie-explorer-five-omega.vercel.app/
 
----
+## Funzionalità
 
-# 📸 Application Preview
+- **Film in uscita:** carosello a tutto schermo con i film dei prossimi 6 mesi
+- **Sezioni:** Trending, Action, Horror, Romance, Anime
+- **Ricerca** per titolo
+- **Dettaglio film:** trama, voto, data di uscita, durata e generi
+- **Preferiti** salvati nel browser (`localStorage`)
+- **Responsive:** mobile, tablet e desktop
 
-## 🚀 Landing Page
+I dati arrivano da [TMDB](https://www.themoviedb.org/).
 
-The landing page introduces the application, highlighting its main features and allowing users to quickly start exploring the movie catalog.
+## Tecnologie
 
-<p align="center">
-<img width="1905" height="910" alt="Screenshot 2026-06-11 195142" src="https://github.com/user-attachments/assets/0162861c-8328-42bb-be66-4fbe8cfb4753" />
+- React 19, React Router 7
+- Vite
+- Bootstrap / React Bootstrap
+- Icone SVG proprie (`client/src/components/Icons.jsx`)
+- Deploy su Vercel
 
-</p>
+## Avvio in locale
 
----
+1. Installa le dipendenze:
 
-## 🔍 Browse & Search Movies
+   ```bash
+   npm install
+   ```
 
-Users can search movies by title and browse the latest trending films with ratings powered by TMDB.
+2. Crea `client/.env` con la tua chiave API di TMDB (vedi `client/.env.example`):
 
-<p align="center">
-<img width="1892" height="908" alt="Screenshot 2026-06-11 195314" src="https://github.com/user-attachments/assets/5afd88c8-2cbf-4376-9bd9-ba3cac9abb60" />
-</p>
+   ```
+   VITE_TMDB_API_KEY=la_tua_chiave
+   ```
 
----
+3. Avvia il server di sviluppo:
 
-## 🎞️ Movie Details
+   ```bash
+   npm run dev
+   ```
 
-Each movie includes detailed information such as overview, genres, release date, rating, trailer, sharing options, and favorites management.
+## Script
 
-<p align="center">
-  <img width="1895" height="913" alt="Screenshot 2026-06-11 195232" src="https://github.com/user-attachments/assets/11ad005c-90e1-4877-8391-65a42868a94e" />
-</p>
+| Comando           | Cosa fa                                 |
+| ----------------- | --------------------------------------- |
+| `npm run dev`     | Avvia il server di sviluppo             |
+| `npm run build`   | Crea la build di produzione in `dist/`  |
+| `npm run preview` | Mostra in locale la build di produzione |
+| `npm run lint`    | Controlla il codice con ESLint          |
 
----
+## Struttura
 
-2.- ⚡ Funzionalità principali
+```
+client/
+  index.html
+  src/
+    components/   NavBar, Footer, CardMovie, MovieRow, HeroCarousel, Icons
+    pages/        Landing, Home, MovieDetails, Favorites
+    Contexts/     FavoritesContext
+    services/     movieService (chiamate a TMDB)
+```
 
-- 🔍 **Ricerca film** tramite l’API OMDb  
-- 🎞 **Dettagli film**: poster, trama, rating  
-- ❤️ **Gestione preferiti** con persistenza tramite `localStorage`  
-- 🌗 **Tema chiaro/scuro** gestito tramite **Context API**  
-- ⏳ **Gestione loading e errori**  
-- 🧩 **Componenti modulari**: Navbar, Footer, MovieCard, RenderStar  
-- 🔀 **Routing dinamico** con React Router
+## Autore
 
----
-
-3.- 🛠️ Tecnologie utilizzate
-
-- React + React Router  
-- React Bootstrap  
-- Context API per gestione tema  
-- LocalStorage per persistenza dei preferiti  
-- Vercel per deploy live su dominio personalizzato  
-
----
-
+Charlie Chinchay – [LinkedIn](https://linkedin.com/in/charlie-chinchay-824393394)
